@@ -1,0 +1,60 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum OrderStatus {
+  active
+  completed
+}
+
+model Order {
+  id            Int         @id @default(autoincrement())
+  phone         String?
+  anonymousName String?     @map("anonymous_name")
+  duration      Int
+  startTime     DateTime    @map("start_time")
+  endTime       DateTime    @map("end_time")
+  status        OrderStatus @default(active)
+  createdAt     DateTime    @default(now()) @map("created_at")
+  orderDrinks   OrderDrink[]
+
+  @@map("orders")
+}
+
+model Drink {
+  id          Int         @id @default(autoincrement())
+  name        String      @unique
+  price       Int
+  orderDrinks OrderDrink[]
+
+  @@map("drinks")
+}
+
+model OrderDrink {
+  id       Int   @id @default(autoincrement())
+  orderId  Int   @map("order_id")
+  drinkId  Int   @map("drink_id")
+  quantity Int   @default(1)
+  order    Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  drink    Drink @relation(fields: [drinkId], references: [id], onDelete: Restrict)
+
+  @@unique([orderId, drinkId])
+  @@map("order_drinks")
+}
+
+model AdminUser {
+  id           Int      @id @default(autoincrement())
+  username     String   @unique
+  passwordHash String   @map("password_hash")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@map("admin_users")
+}
